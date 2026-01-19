@@ -1,0 +1,51 @@
+spring:
+  profiles:
+    active: ${APP_ENV}
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0
+
+info:
+  app:
+    name: '@project.name@'
+    version: '@project.version@'
+    description: '@project.description@'
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0
+  otlp:
+    metrics:
+      export:
+        url: ${NR_ENDPOINT}/v1/metrics
+        key: ${NR_API_KEY}
+        headers:
+          api-key: ${NR_API_KEY}
+  opentelemetry:
+    resource-attributes:
+      service.name: '@project.name@'
+    tracing:
+      export:
+        otlp:
+          endpoint: ${NR_ENDPOINT}/v1/traces
+          key: ${NR_API_KEY}
+          headers:
+            api-key: ${NR_API_KEY}
+    logging:
+      export:
+        otlp:
+          endpoint: https://log-api.newrelic.com/log/v1
+          key: ${NR_API_KEY}
+          headers:
+            api-key: ${NR_API_KEY}
+
+task-api:
+  url: http://localhost:8081

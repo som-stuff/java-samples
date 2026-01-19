@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <springProperty name="APP_NAME" source="info.app.name"/>
+    <springProperty name="APP_VERSION" source="info.app.version"/>
+
+    <appender name="CONSOLE_APPENDER"
+              class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>
+                %d{dd-MM-yyyy HH:mm:ss.SSS} | application=%(${APP_NAME}:${APP_VERSION}) | host=${HOSTNAME} | thread_info=%thread | level=%highlight(%-5level) | trace=%X{traceId} | span=%X{spanId} | class=%yellow(%c) method=%yellow(%M:%L) | message=%msg %throwable{full}%n
+            </pattern>
+        </encoder>
+    </appender>
+
+    <appender name="OTEL_APPENDER" class="io.opentelemetry.instrumentation.logback.appender.v1_0.OpenTelemetryAppender">
+    </appender>
+
+    <springProfile name="dev">
+        <root level="INFO">
+            <appender-ref ref="CONSOLE_APPENDER" />
+            <appender-ref ref="OTEL_APPENDER" />
+        </root>
+    </springProfile>
+
+</configuration>
